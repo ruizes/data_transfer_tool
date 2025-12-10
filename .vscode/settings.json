@@ -1,0 +1,6 @@
+{
+  "ai_assistant.request.env": "ppe",
+  "ai_assistant.request.ppe": "ppe_trae_seed_code_internal_2",
+  "workbench.colorTheme": "Light",
+  "AI.toolcall.v2.ide.command.mode": "alwaysRun"
+}
