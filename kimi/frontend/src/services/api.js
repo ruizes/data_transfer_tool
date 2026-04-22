@@ -247,6 +247,17 @@ export const cancelMigrationTask = async (taskId) => {
   }
 }
 
+// 获取任务日志
+export const getMigrationTaskLogs = async (taskId, limit = 100) => {
+  try {
+    const response = await api.get(`/migration-tasks/${taskId}/logs?limit=${limit}`)
+    return response.data
+  } catch (error) {
+    console.error('获取任务日志失败:', error)
+    throw error
+  }
+}
+
 export default {
   testConnection,
   getTables,
@@ -265,5 +276,6 @@ export default {
   updateMigrationTask,
   deleteMigrationTask,
   startMigrationTask,
-  cancelMigrationTask
+  cancelMigrationTask,
+  getMigrationTaskLogs
 }

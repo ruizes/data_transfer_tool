@@ -91,11 +91,27 @@ class MigrationTaskResponse(BaseModel):
     progress: int
     total_rows: int
     processed_rows: int
+    failed_rows: int
+    speed: int
+    elapsed_seconds: int
+    estimated_remaining_seconds: int
     error_message: Optional[str]
     started_at: Optional[datetime]
     completed_at: Optional[datetime]
     created_at: datetime
     updated_at: Optional[datetime]
+    
+    class Config:
+        from_attributes = True
+
+
+class TaskLogResponse(BaseModel):
+    id: int
+    task_id: int
+    log_type: str
+    message: str
+    details: Optional[str]
+    created_at: datetime
     
     class Config:
         from_attributes = True

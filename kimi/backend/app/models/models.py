@@ -1,3 +1,3 @@
-from . import DataSource, MigrationTask, DatabaseType, TaskStatus
+from . import DataSource, MigrationTask, TaskLog, DatabaseType, TaskStatus
 
-__all__ = ["DataSource", "MigrationTask", "DatabaseType", "TaskStatus"]
+__all__ = ["DataSource", "MigrationTask", "TaskLog", "DatabaseType", "TaskStatus"]
