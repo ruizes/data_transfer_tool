@@ -126,7 +126,7 @@ import {
   Plus, Connection, Edit, Delete, Coin, Location, User, 
   DataAnalysis, Clock, CircleCheck 
 } from '@element-plus/icons-vue'
-import { testConnection, saveDataSource as saveDataSourceApi, getDataSources } from '@/services/api'
+import { testDataSourceConnection, saveDataSource as saveDataSourceApi, getDataSources } from '@/services/api'
 
 // 数据源列表
 const dataSources = ref([])
@@ -174,7 +174,7 @@ const loadDataSources = async () => {
 const handleTestConnection = async (dataSource) => {
   testingId.value = dataSource.id
   try {
-    const response = await testConnection(dataSource)
+    const response = await testDataSourceConnection(dataSource.id)
     if (response.success) {
       ElMessage.success('连接成功')
       // 更新状态
@@ -195,7 +195,10 @@ const handleTestConnection = async (dataSource) => {
 // 保存数据源
 const saveDataSource = async () => {
   await dataSourceForm.value.validate(async (valid) => {
-    if (!valid) return
+    if (!valid) {
+      ElMessage.error('请检查表单填写是否正确')
+      return
+    }
     
     saving.value = true
     try {

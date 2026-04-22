@@ -6,7 +6,7 @@ from app.core.database import get_db
 from app.schemas.schemas import (
     DataSourceCreate, DataSourceUpdate, DataSourceResponse,
     MigrationTaskCreate, MigrationTaskUpdate, MigrationTaskResponse,
-    Response
+    Response, TestConnectionConfig
 )
 from app.services.datasource_service import DataSourceService
 from app.services.migration_service import MigrationTaskService
@@ -17,7 +17,7 @@ api_router = APIRouter()
 # 数据源相关路由
 @api_router.post("/datasources/test", response_model=Response)
 async def test_datasource_connection_config(
-    datasource: DataSourceCreate
+    datasource: TestConnectionConfig
 ):
     """测试未保存的数据源连接"""
     try:

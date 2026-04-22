@@ -21,6 +21,15 @@ class DataSourceCreate(DataSourceBase):
     pass
 
 
+class TestConnectionConfig(BaseModel):
+    db_type: DatabaseType
+    host: str = Field(..., min_length=1, max_length=255)
+    port: int = Field(..., ge=1, le=65535)
+    database: str = Field(..., min_length=1, max_length=100)
+    username: str = Field(..., min_length=1, max_length=100)
+    password: str = Field(..., min_length=1, max_length=255)
+
+
 class DataSourceUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     description: Optional[str] = None

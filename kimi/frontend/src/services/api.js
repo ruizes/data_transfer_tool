@@ -35,7 +35,7 @@ api.interceptors.response.use(
 export const testConnection = async (config) => {
   try {
     const response = await api.post(`/datasources/test`, config)
-    return response.data
+    return response
   } catch (error) {
     console.error('连接测试失败:', error)
     throw error
@@ -46,7 +46,7 @@ export const testConnection = async (config) => {
 export const getTables = async (datasourceId) => {
   try {
     const response = await api.get(`/datasources/${datasourceId}/tables`)
-    return response.data
+    return response
   } catch (error) {
     console.error('获取表列表失败:', error)
     throw error
@@ -86,7 +86,7 @@ export const executeMigration = async (migrationConfig) => {
 export const getMigrationProgress = async (taskId) => {
   try {
     const response = await api.get(`/migration-tasks/${taskId}/progress`)
-    return response.data
+    return response
   } catch (error) {
     console.error('获取迁移进度失败:', error)
     throw error
@@ -97,7 +97,7 @@ export const getMigrationProgress = async (taskId) => {
 export const saveDataSource = async (dataSource) => {
   try {
     const response = await api.post('/datasources', dataSource)
-    return response.data
+    return response
   } catch (error) {
     console.error('保存数据源失败:', error)
     throw error
@@ -108,7 +108,7 @@ export const saveDataSource = async (dataSource) => {
 export const getDataSources = async () => {
   try {
     const response = await api.get('/datasources')
-    return response.data
+    return response
   } catch (error) {
     console.error('获取数据源列表失败:', error)
     throw error
@@ -119,7 +119,7 @@ export const getDataSources = async () => {
 export const getDataSource = async (datasourceId) => {
   try {
     const response = await api.get(`/datasources/${datasourceId}`)
-    return response.data
+    return response
   } catch (error) {
     console.error('获取数据源详情失败:', error)
     throw error
@@ -130,7 +130,7 @@ export const getDataSource = async (datasourceId) => {
 export const updateDataSource = async (datasourceId, dataSource) => {
   try {
     const response = await api.put(`/datasources/${datasourceId}`, dataSource)
-    return response.data
+    return response
   } catch (error) {
     console.error('更新数据源失败:', error)
     throw error
@@ -141,7 +141,7 @@ export const updateDataSource = async (datasourceId, dataSource) => {
 export const deleteDataSource = async (datasourceId) => {
   try {
     const response = await api.delete(`/datasources/${datasourceId}`)
-    return response.data
+    return response
   } catch (error) {
     console.error('删除数据源失败:', error)
     throw error
@@ -152,7 +152,7 @@ export const deleteDataSource = async (datasourceId) => {
 export const testDataSourceConnection = async (datasourceId) => {
   try {
     const response = await api.post(`/datasources/${datasourceId}/test`)
-    return response.data
+    return response
   } catch (error) {
     console.error('测试数据源连接失败:', error)
     throw error
@@ -163,7 +163,7 @@ export const testDataSourceConnection = async (datasourceId) => {
 export const getTableStructure = async (datasourceId, tableName) => {
   try {
     const response = await api.get(`/datasources/${datasourceId}/tables/${tableName}/structure`)
-    return response.data
+    return response
   } catch (error) {
     console.error('获取表结构失败:', error)
     throw error
@@ -174,7 +174,7 @@ export const getTableStructure = async (datasourceId, tableName) => {
 export const getMigrationTasks = async () => {
   try {
     const response = await api.get('/migration-tasks')
-    return response.data
+    return response
   } catch (error) {
     console.error('获取迁移任务列表失败:', error)
     throw error
@@ -185,7 +185,7 @@ export const getMigrationTasks = async () => {
 export const getMigrationTask = async (taskId) => {
   try {
     const response = await api.get(`/migration-tasks/${taskId}`)
-    return response.data
+    return response
   } catch (error) {
     console.error('获取迁移任务详情失败:', error)
     throw error
@@ -196,7 +196,7 @@ export const getMigrationTask = async (taskId) => {
 export const createMigrationTask = async (taskData) => {
   try {
     const response = await api.post('/migration-tasks', taskData)
-    return response.data
+    return response
   } catch (error) {
     console.error('创建迁移任务失败:', error)
     throw error
@@ -207,7 +207,7 @@ export const createMigrationTask = async (taskData) => {
 export const updateMigrationTask = async (taskId, taskData) => {
   try {
     const response = await api.put(`/migration-tasks/${taskId}`, taskData)
-    return response.data
+    return response
   } catch (error) {
     console.error('更新迁移任务失败:', error)
     throw error
@@ -218,7 +218,7 @@ export const updateMigrationTask = async (taskId, taskData) => {
 export const deleteMigrationTask = async (taskId) => {
   try {
     const response = await api.delete(`/migration-tasks/${taskId}`)
-    return response.data
+    return response
   } catch (error) {
     console.error('删除迁移任务失败:', error)
     throw error
@@ -229,7 +229,7 @@ export const deleteMigrationTask = async (taskId) => {
 export const startMigrationTask = async (taskId) => {
   try {
     const response = await api.post(`/migration-tasks/${taskId}/start`)
-    return response.data
+    return response
   } catch (error) {
     console.error('启动迁移任务失败:', error)
     throw error
@@ -240,7 +240,7 @@ export const startMigrationTask = async (taskId) => {
 export const cancelMigrationTask = async (taskId) => {
   try {
     const response = await api.post(`/migration-tasks/${taskId}/cancel`)
-    return response.data
+    return response
   } catch (error) {
     console.error('取消迁移任务失败:', error)
     throw error
@@ -251,7 +251,7 @@ export const cancelMigrationTask = async (taskId) => {
 export const getMigrationTaskLogs = async (taskId, limit = 100) => {
   try {
     const response = await api.get(`/migration-tasks/${taskId}/logs?limit=${limit}`)
-    return response.data
+    return response
   } catch (error) {
     console.error('获取任务日志失败:', error)
     throw error
