@@ -15,6 +15,39 @@ from app.services.migration_service import MigrationTaskService
 api_router = APIRouter()
 
 # 数据源相关路由
+@api_router.post("/datasources/test", response_model=Response)
+async def test_datasource_connection_config(
+    datasource: DataSourceCreate
+):
+    """测试未保存的数据源连接"""
+    try:
+        from app.services.database_service import DatabaseConnection
+        connection = DatabaseConnection(
+            db_type=datasource.db_type,
+            host=datasource.host,
+            port=datasource.port,
+            database=datasource.database,
+            username=datasource.username,
+            password=datasource.password
+        )
+        
+        if await connection.test_connection():
+            return Response(
+                success=True,
+                message="数据库连接测试成功"
+            )
+        else:
+            return Response(
+                success=False,
+                message="数据库连接测试失败，请检查连接参数"
+            )
+    except Exception as e:
+        return Response(
+            success=False,
+            message=f"连接测试失败: {str(e)}"
+        )
+
+
 @api_router.post("/datasources", response_model=Response)
 async def create_datasource(
     datasource: DataSourceCreate,
