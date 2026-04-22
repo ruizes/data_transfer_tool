@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8100/api/',
-  timeout: 5000,
+  baseURL: '/api/',
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -28,6 +28,18 @@ export const updateDataSource = (id, data) => {
 
 export const deleteDataSource = (id) => {
   return api.delete(`data_sources/${id}`);
+};
+
+export const testDataSourceConnection = (id) => {
+  return api.post(`data_sources/${id}/test`);
+};
+
+export const getDataSourceTables = (id) => {
+  return api.post(`data_sources/${id}/tables`);
+};
+
+export const getTableSchema = (sourceId, tableName) => {
+  return api.post(`data_sources/${sourceId}/tables/${tableName}/schema`);
 };
 
 // 数据迁移任务管理API
@@ -58,6 +70,10 @@ export const startMigrationTask = (id) => {
 
 export const stopMigrationTask = (id) => {
   return api.post(`migration_tasks/${id}/stop`);
+};
+
+export const getMigrationProgress = (id) => {
+  return api.get(`migration_tasks/${id}/progress`);
 };
 
 // 导出默认api对象
