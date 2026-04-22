@@ -21,6 +21,15 @@ class DataSourceCreate(DataSourceBase):
     pass
 
 
+class TestConnectionConfig(BaseModel):
+    db_type: DatabaseType
+    host: str = Field(..., min_length=1, max_length=255)
+    port: int = Field(..., ge=1, le=65535)
+    database: str = Field(..., min_length=1, max_length=100)
+    username: str = Field(..., min_length=1, max_length=100)
+    password: str = Field(..., min_length=1, max_length=255)
+
+
 class DataSourceUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     description: Optional[str] = None
@@ -91,11 +100,27 @@ class MigrationTaskResponse(BaseModel):
     progress: int
     total_rows: int
     processed_rows: int
+    failed_rows: int
+    speed: int
+    elapsed_seconds: int
+    estimated_remaining_seconds: int
     error_message: Optional[str]
     started_at: Optional[datetime]
     completed_at: Optional[datetime]
     created_at: datetime
     updated_at: Optional[datetime]
+    
+    class Config:
+        from_attributes = True
+
+
+class TaskLogResponse(BaseModel):
+    id: int
+    task_id: int
+    log_type: str
+    message: str
+    details: Optional[str]
+    created_at: datetime
     
     class Config:
         from_attributes = True

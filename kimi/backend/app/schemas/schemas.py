@@ -1,11 +1,11 @@
 from . import (
     DataSourceBase, DataSourceCreate, DataSourceUpdate, DataSourceResponse,
     MigrationTaskBase, MigrationTaskCreate, MigrationTaskUpdate, MigrationTaskResponse,
-    Response, ErrorResponse
+    TaskLogResponse, Response, ErrorResponse, TestConnectionConfig
 )
 
 __all__ = [
     "DataSourceBase", "DataSourceCreate", "DataSourceUpdate", "DataSourceResponse",
     "MigrationTaskBase", "MigrationTaskCreate", "MigrationTaskUpdate", "MigrationTaskResponse",
-    "Response", "ErrorResponse"
+    "TaskLogResponse", "Response", "ErrorResponse", "TestConnectionConfig"
 ]
