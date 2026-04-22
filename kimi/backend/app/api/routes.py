@@ -436,3 +436,24 @@ async def get_task_progress(
             success=False,
             message=f"获取任务进度失败: {str(e)}"
         )
+
+
+@api_router.get("/migration-tasks/{task_id}/logs", response_model=Response)
+async def get_task_logs(
+    task_id: int,
+    limit: int = 100,
+    db: AsyncSession = Depends(get_db)
+):
+    """获取任务日志"""
+    try:
+        logs = await MigrationTaskService.get_task_logs(db, task_id, limit)
+        return Response(
+            success=True,
+            message="获取任务日志成功",
+            data=logs
+        )
+    except Exception as e:
+        return Response(
+            success=False,
+            message=f"获取任务日志失败: {str(e)}"
+        )

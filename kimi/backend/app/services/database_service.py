@@ -1,14 +1,20 @@
 import aiomysql
 import aiosqlite
-import pyodbc
 from typing import Optional, Dict, Any, List
-from sqlalchemy import text
-import json
 import logging
 
 from app.models.models import DatabaseType
 
 logger = logging.getLogger(__name__)
+
+pyodbc = None
+PYODBC_AVAILABLE = False
+
+try:
+    import pyodbc
+    PYODBC_AVAILABLE = True
+except ImportError:
+    logger.warning("pyodbc not installed. SQL Server support will be disabled.")
 
 
 class DatabaseConnection:
@@ -40,7 +46,9 @@ class DatabaseConnection:
                 return True
                 
             elif self.db_type == DatabaseType.SQLSERVER:
-                # SQL Server连接字符串
+                if not PYODBC_AVAILABLE:
+                    logger.error("pyodbc not installed. Cannot connect to SQL Server.")
+                    return False
                 conn_str = (
                     f"DRIVER={{ODBC Driver 17 for SQL Server}};"
                     f"SERVER={self.host},{self.port};"
@@ -82,6 +90,9 @@ class DatabaseConnection:
                 conn.close()
                 
             elif self.db_type == DatabaseType.SQLSERVER:
+                if not PYODBC_AVAILABLE:
+                    logger.error("pyodbc not installed. Cannot connect to SQL Server.")
+                    return []
                 conn_str = (
                     f"DRIVER={{ODBC Driver 17 for SQL Server}};"
                     f"SERVER={self.host},{self.port};"
@@ -137,6 +148,9 @@ class DatabaseConnection:
                 conn.close()
                 
             elif self.db_type == DatabaseType.SQLSERVER:
+                if not PYODBC_AVAILABLE:
+                    logger.error("pyodbc not installed. Cannot connect to SQL Server.")
+                    return []
                 conn_str = (
                     f"DRIVER={{ODBC Driver 17 for SQL Server}};"
                     f"SERVER={self.host},{self.port};"
@@ -158,7 +172,7 @@ class DatabaseConnection:
                         "data_type": row[1],
                         "is_nullable": row[2] == "YES",
                         "default_value": row[3],
-                        "is_primary_key": False  # 需要额外查询主键信息
+                        "is_primary_key": False
                     })
                 cursor.close()
                 conn.close()
@@ -206,6 +220,9 @@ class DatabaseConnection:
                 conn.close()
                 
             elif self.db_type == DatabaseType.SQLSERVER:
+                if not PYODBC_AVAILABLE:
+                    logger.error("pyodbc not installed. Cannot connect to SQL Server.")
+                    return 0
                 conn_str = (
                     f"DRIVER={{ODBC Driver 17 for SQL Server}};"
                     f"SERVER={self.host},{self.port};"
