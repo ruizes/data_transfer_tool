@@ -45,14 +45,29 @@ class MigrationTask(Base):
     target_id = Column(Integer, nullable=False)
     source_table = Column(String(100), nullable=False)
     target_table = Column(String(100), nullable=False)
-    mapping_config = Column(Text)  # JSON格式的字段映射配置
-    filter_condition = Column(Text)  # 数据过滤条件
+    mapping_config = Column(Text)
+    filter_condition = Column(Text)
     status = Column(Enum(TaskStatus), default=TaskStatus.PENDING)
-    progress = Column(Integer, default=0)  # 进度百分比
+    progress = Column(Integer, default=0)
     total_rows = Column(Integer, default=0)
     processed_rows = Column(Integer, default=0)
+    failed_rows = Column(Integer, default=0)
+    speed = Column(Integer, default=0)
+    elapsed_seconds = Column(Integer, default=0)
+    estimated_remaining_seconds = Column(Integer, default=0)
     error_message = Column(Text)
     started_at = Column(DateTime(timezone=True))
     completed_at = Column(DateTime(timezone=True))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+class TaskLog(Base):
+    __tablename__ = "task_logs"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    task_id = Column(Integer, nullable=False, index=True)
+    log_type = Column(String(20), default="info")
+    message = Column(Text, nullable=False)
+    details = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

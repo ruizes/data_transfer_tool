@@ -6,7 +6,7 @@ from app.core.database import get_db
 from app.schemas.schemas import (
     DataSourceCreate, DataSourceUpdate, DataSourceResponse,
     MigrationTaskCreate, MigrationTaskUpdate, MigrationTaskResponse,
-    Response
+    Response, TestConnectionConfig
 )
 from app.services.datasource_service import DataSourceService
 from app.services.migration_service import MigrationTaskService
@@ -15,6 +15,39 @@ from app.services.migration_service import MigrationTaskService
 api_router = APIRouter()
 
 # 数据源相关路由
+@api_router.post("/datasources/test", response_model=Response)
+async def test_datasource_connection_config(
+    datasource: TestConnectionConfig
+):
+    """测试未保存的数据源连接"""
+    try:
+        from app.services.database_service import DatabaseConnection
+        connection = DatabaseConnection(
+            db_type=datasource.db_type,
+            host=datasource.host,
+            port=datasource.port,
+            database=datasource.database,
+            username=datasource.username,
+            password=datasource.password
+        )
+        
+        if await connection.test_connection():
+            return Response(
+                success=True,
+                message="数据库连接测试成功"
+            )
+        else:
+            return Response(
+                success=False,
+                message="数据库连接测试失败，请检查连接参数"
+            )
+    except Exception as e:
+        return Response(
+            success=False,
+            message=f"连接测试失败: {str(e)}"
+        )
+
+
 @api_router.post("/datasources", response_model=Response)
 async def create_datasource(
     datasource: DataSourceCreate,
@@ -52,7 +85,7 @@ async def create_datasource(
         return Response(
             success=True,
             message="数据源创建成功",
-            data=DataSourceResponse.from_orm(created_datasource)
+            data=DataSourceResponse.model_validate(created_datasource)
         )
     except Exception as e:
         return Response(
@@ -73,7 +106,7 @@ async def get_datasources(
         return Response(
             success=True,
             message="获取数据源列表成功",
-            data=[DataSourceResponse.from_orm(ds) for ds in datasources]
+            data=[DataSourceResponse.model_validate(ds) for ds in datasources]
         )
     except Exception as e:
         return Response(
@@ -99,7 +132,7 @@ async def get_datasource(
         return Response(
             success=True,
             message="获取数据源成功",
-            data=DataSourceResponse.from_orm(datasource)
+            data=DataSourceResponse.model_validate(datasource)
         )
     except Exception as e:
         return Response(
@@ -126,7 +159,7 @@ async def update_datasource(
         return Response(
             success=True,
             message="数据源更新成功",
-            data=DataSourceResponse.from_orm(updated_datasource)
+            data=DataSourceResponse.model_validate(updated_datasource)
         )
     except Exception as e:
         return Response(
@@ -254,7 +287,7 @@ async def create_migration_task(
         return Response(
             success=True,
             message="迁移任务创建成功",
-            data=MigrationTaskResponse.from_orm(created_task)
+            data=MigrationTaskResponse.model_validate(created_task)
         )
     except Exception as e:
         return Response(
@@ -275,7 +308,7 @@ async def get_migration_tasks(
         return Response(
             success=True,
             message="获取迁移任务列表成功",
-            data=[MigrationTaskResponse.from_orm(task) for task in tasks]
+            data=[MigrationTaskResponse.model_validate(task) for task in tasks]
         )
     except Exception as e:
         return Response(
@@ -301,7 +334,7 @@ async def get_migration_task(
         return Response(
             success=True,
             message="获取迁移任务成功",
-            data=MigrationTaskResponse.from_orm(task)
+            data=MigrationTaskResponse.model_validate(task)
         )
     except Exception as e:
         return Response(
@@ -328,7 +361,7 @@ async def update_migration_task(
         return Response(
             success=True,
             message="迁移任务更新成功",
-            data=MigrationTaskResponse.from_orm(updated_task)
+            data=MigrationTaskResponse.model_validate(updated_task)
         )
     except Exception as e:
         return Response(
@@ -435,4 +468,25 @@ async def get_task_progress(
         return Response(
             success=False,
             message=f"获取任务进度失败: {str(e)}"
+        )
+
+
+@api_router.get("/migration-tasks/{task_id}/logs", response_model=Response)
+async def get_task_logs(
+    task_id: int,
+    limit: int = 100,
+    db: AsyncSession = Depends(get_db)
+):
+    """获取任务日志"""
+    try:
+        logs = await MigrationTaskService.get_task_logs(db, task_id, limit)
+        return Response(
+            success=True,
+            message="获取任务日志成功",
+            data=logs
+        )
+    except Exception as e:
+        return Response(
+            success=False,
+            message=f"获取任务日志失败: {str(e)}"
         )
