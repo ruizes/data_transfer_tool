@@ -11,7 +11,8 @@
       <el-steps :active="currentStep" finish-status="success" class="task-steps">
         <el-step title="选择数据源" />
         <el-step title="选择表" />
-        <el-step title="设置迁移类型" />
+        <el-step title="设置过滤条件" />
+        <el-step title="字段映射" />
         <el-step title="执行迁移" />
       </el-steps>
       
@@ -131,50 +132,126 @@
         </div>
       </div>
       
-      <!-- 步骤3: 设置迁移类型 -->
+      <!-- 步骤3: 设置过滤条件 -->
       <div v-if="currentStep === 2" class="step-content">
         <el-alert
-          title="选择迁移类型"
+          title="设置数据过滤条件（可选）"
           type="info"
           :closable="false"
           class="step-alert"
         />
         
-        <div class="migration-type">
-          <el-radio-group v-model="migrationType" class="type-radio-group">
-            <el-radio label="structure" border>
-              <div class="radio-content">
-                <el-icon><Document /></el-icon>
-                <div class="radio-text">
-                  <div class="radio-title">结构迁移</div>
-                  <div class="radio-desc">仅迁移表结构，不包含数据</div>
-                </div>
-              </div>
-            </el-radio>
-            <el-radio label="data" border>
-              <div class="radio-content">
-                <el-icon><DataAnalysis /></el-icon>
-                <div class="radio-text">
-                  <div class="radio-title">数据迁移</div>
-                  <div class="radio-desc">迁移表结构和所有数据</div>
-                </div>
-              </div>
-            </el-radio>
-            <el-radio label="both" border>
-              <div class="radio-content">
-                <el-icon><CopyDocument /></el-icon>
-                <div class="radio-text">
-                  <div class="radio-title">结构和数据</div>
-                  <div class="radio-desc">同时迁移表结构和数据</div>
-                </div>
-              </div>
-            </el-radio>
-          </el-radio-group>
+        <div class="filter-section">
+          <h3>过滤条件 (WHERE 子句)</h3>
+          <div class="filter-description">
+            <el-tag type="info">例如: status = 'active' AND created_at > '2024-01-01'</el-tag>
+            <span class="filter-tip">留空则迁移所有数据</span>
+          </div>
+          <el-input
+            v-model="filterCondition"
+            type="textarea"
+            :rows="3"
+            placeholder="输入WHERE条件，例如: status = 'active' AND age > 18"
+            class="filter-input"
+          />
+          
+          <div class="filter-examples">
+            <h4>常用示例:</h4>
+            <div class="example-tags">
+              <el-tag 
+                v-for="(example, index) in filterExamples" 
+                :key="index"
+                class="example-tag"
+                @click="applyFilterExample(example)"
+              >
+                {{ example.label }}
+              </el-tag>
+            </div>
+          </div>
         </div>
       </div>
       
-      <!-- 步骤4: 执行迁移 -->
+      <!-- 步骤4: 字段映射 -->
       <div v-if="currentStep === 3" class="step-content">
+        <el-alert
+          title="设置字段映射（可选）"
+          type="info"
+          :closable="false"
+          class="step-alert"
+        />
+        
+        <div class="mapping-section">
+          <div class="mapping-header">
+            <h3>字段映射配置</h3>
+            <el-button size="small" type="primary" @click="addFieldMapping">
+              <el-icon><Plus /></el-icon>
+              添加映射
+            </el-button>
+          </div>
+          
+          <div v-if="fieldMappings.length === 0" class="no-mapping">
+            <el-empty description="尚未配置字段映射，将使用默认字段对应关系">
+              <el-button type="primary" @click="addFieldMapping">添加第一个映射</el-button>
+            </el-empty>
+          </div>
+          
+          <div v-else class="mapping-table">
+            <el-table :data="fieldMappings" border>
+              <el-table-column label="序号" type="index" width="60" />
+              <el-table-column label="源字段">
+                <template #default="{ row, $index }">
+                  <el-input v-model="row.source" placeholder="源字段名" />
+                </template>
+              </el-table-column>
+              <el-table-column label="目标字段">
+                <template #default="{ row, $index }">
+                  <el-input v-model="row.target" placeholder="目标字段名" />
+                </template>
+              </el-table-column>
+              <el-table-column label="转换规则">
+                <template #default="{ row, $index }">
+                  <el-select v-model="row.transform" placeholder="选择转换" clearable style="width: 100%">
+                    <el-option label="无转换" value="" />
+                    <el-option label="转大写" value="UPPERCASE" />
+                    <el-option label="转小写" value="LOWERCASE" />
+                    <el-option label="去除空格" value="TRIM" />
+                    <el-option label="转为整数" value="TO_INT" />
+                    <el-option label="转为浮点数" value="TO_FLOAT" />
+                    <el-option label="转为字符串" value="TO_STRING" />
+                  </el-select>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="80">
+                <template #default="{ $index }">
+                  <el-button 
+                    type="danger" 
+                    size="small" 
+                    text
+                    @click="removeFieldMapping($index)"
+                  >
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+          
+          <div class="mapping-tips">
+            <el-alert title="提示" type="info" :closable="false" show-icon>
+              <template #default>
+                <ul class="tips-list">
+                  <li>• 不配置映射时，将自动使用源表字段名对应目标表字段</li>
+                  <li>• 可以配置部分字段的映射，未配置的字段将使用默认对应关系</li>
+                  <li>• 转换规则会在数据插入目标表前应用</li>
+                </ul>
+              </template>
+            </el-alert>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 步骤5: 执行迁移 -->
+      <div v-if="currentStep === 4" class="step-content">
         <MigrationProgress 
           :progress="migrationProgress"
           :status="migrationStatus"
@@ -185,7 +262,7 @@
       <div class="step-actions">
         <el-button v-if="currentStep > 0" @click="prevStep">上一步</el-button>
         <el-button 
-          v-if="currentStep < 3" 
+          v-if="currentStep < 4" 
           type="primary" 
           @click="nextStep"
           :disabled="!canProceed"
@@ -193,7 +270,7 @@
           下一步
         </el-button>
         <el-button 
-          v-if="currentStep === 3" 
+          v-if="currentStep === 4" 
           type="primary" 
           @click="startMigration"
           :loading="isMigrating"
@@ -235,12 +312,11 @@
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Coin, Plus, Search, Document, DataAnalysis, CopyDocument } from '@element-plus/icons-vue'
-import { getTables, executeMigration } from '@/services/api'
+import { getTables, executeMigration, createMigrationTask, startMigrationTask, getMigrationProgress } from '@/services/api'
 import DataSourceConfig from './DataSourceConfig.vue'
 import MigrationProgress from './MigrationProgress.vue'
 import { useDataSourceStore } from '@/stores/dataSource'
 
-// 步骤控制
 const currentStep = ref(0)
 const canProceed = computed(() => {
   switch (currentStep.value) {
@@ -249,39 +325,44 @@ const canProceed = computed(() => {
     case 1:
       return selectedTables.value.length > 0
     case 2:
-      return migrationType.value !== ''
+      return true
+    case 3:
+      return true
     default:
       return true
   }
 })
 
-// 使用数据源store
 const dataSourceStore = useDataSourceStore()
 
-// 数据库选择
 const selectedSource = ref('')
 const selectedTarget = ref('')
 const showSourceConfig = ref(false)
 const showTargetConfig = ref(false)
 
-// 表选择
 const tableSearch = ref('')
 const selectedTables = ref([])
 const tableRef = ref()
 
-// 迁移类型
 const migrationType = ref('both')
+const filterCondition = ref('')
+const fieldMappings = ref([])
 
-// 迁移状态
+const filterExamples = [
+  { label: '状态为active', value: "status = 'active'" },
+  { label: 'ID大于100', value: 'id > 100' },
+  { label: '日期范围内', value: "created_at BETWEEN '2024-01-01' AND '2024-12-31'" },
+  { label: '名称包含test', value: "name LIKE '%test%'" }
+]
+
 const isMigrating = ref(false)
 const migrationProgress = ref(0)
-const migrationStatus = ref('pending') // pending, running, completed, error
+const migrationStatus = ref('pending')
 const migrationLogs = ref([])
+const currentTaskId = ref(null)
 
-// 使用 store 中的数据源
 const availableDatabases = computed(() => dataSourceStore.getAvailableDataSources)
 
-// 模拟表数据
 const availableTables = ref([
   { name: 'users', rows: 1523, size: '2.5MB', comment: '用户表' },
   { name: 'orders', rows: 8456, size: '15.2MB', comment: '订单表' },
@@ -306,14 +387,15 @@ const taskStatus = computed(() => {
       return { type: 'success', text: '已完成' }
     case 'error':
       return { type: 'danger', text: '迁移失败' }
+    case 'cancelled':
+      return { type: 'info', text: '已取消' }
     default:
       return { type: 'info', text: '待开始' }
   }
 })
 
-// 方法
 const nextStep = () => {
-  if (currentStep.value < 3) {
+  if (currentStep.value < 4) {
     currentStep.value++
   }
 }
@@ -337,7 +419,6 @@ const clearTableSelection = () => {
 }
 
 const handleSourceSave = (config) => {
-  // 通过 store 添加新的数据源
   dataSourceStore.addDataSource({
     id: `db-${Date.now()}`,
     name: `${config.config.dbType}-${config.config.host}`,
@@ -349,7 +430,6 @@ const handleSourceSave = (config) => {
 }
 
 const handleTargetSave = (config) => {
-  // 通过 store 添加新的数据源
   dataSourceStore.addDataSource({
     id: `db-${Date.now()}`,
     name: `${config.config.dbType}-${config.config.host}`,
@@ -361,10 +441,76 @@ const handleTargetSave = (config) => {
 }
 
 const handleTestConnection = (config) => {
-  // 模拟连接测试
   setTimeout(() => {
     ElMessage.success('连接测试成功')
   }, 1000)
+}
+
+const applyFilterExample = (example) => {
+  filterCondition.value = example.value
+  ElMessage.info(`已应用: ${example.label}`)
+}
+
+const addFieldMapping = () => {
+  fieldMappings.value.push({
+    source: '',
+    target: '',
+    transform: ''
+  })
+}
+
+const removeFieldMapping = (index) => {
+  fieldMappings.value.splice(index, 1)
+}
+
+const buildMappingConfig = () => {
+  const validMappings = fieldMappings.value.filter(m => m.source && m.target)
+  if (validMappings.length === 0) {
+    return null
+  }
+  
+  return {
+    mappings: validMappings.map(m => ({
+      source: m.source,
+      target: m.target,
+      transform: m.transform || undefined
+    })).filter(m => m.transform ? true : true)
+  }
+}
+
+let progressInterval = null
+
+const pollProgress = async () => {
+  if (!currentTaskId.value) return
+  
+  try {
+    const progressData = await getMigrationProgress(currentTaskId.value)
+    
+    if (progressData) {
+      migrationProgress.value = progressData.progress || 0
+      migrationStatus.value = progressData.status || 'running'
+      
+      if (progressData.status === 'completed' || progressData.status === 'failed' || progressData.status === 'cancelled') {
+        if (progressInterval) {
+          clearInterval(progressInterval)
+          progressInterval = null
+        }
+        
+        isMigrating.value = false
+        
+        if (progressData.status === 'completed') {
+          ElMessage.success('迁移任务执行成功！')
+        } else if (progressData.status === 'failed') {
+          migrationStatus.value = 'error'
+          ElMessage.error(progressData.error_message || '迁移任务执行失败')
+        } else if (progressData.status === 'cancelled') {
+          ElMessage.info('迁移任务已取消')
+        }
+      }
+    }
+  } catch (error) {
+    console.error('获取进度失败:', error)
+  }
 }
 
 const startMigration = async () => {
@@ -379,43 +525,63 @@ const startMigration = async () => {
   migrationLogs.value = []
   
   try {
-    const response = await executeMigration({
-      source: selectedSource.value,
-      target: selectedTarget.value,
-      tables: selectedTables.value,
-      migrationType: migrationType.value
-    })
+    const firstTable = selectedTables.value[0]
     
-    if (response.success) {
-      migrationStatus.value = 'completed'
-      migrationLogs.value = response.logs || []
-      ElMessage.success('迁移任务执行成功！')
-    } else {
-      migrationStatus.value = 'error'
-      migrationLogs.value = response.logs || []
-      ElMessage.error('迁移任务执行失败')
+    const mappingConfig = buildMappingConfig()
+    
+    const taskData = {
+      name: `迁移任务_${new Date().toISOString().slice(0, 10)}`,
+      source_id: parseInt(selectedSource.value),
+      target_id: parseInt(selectedTarget.value),
+      source_table: firstTable.name,
+      target_table: firstTable.name,
+      description: `迁移表: ${selectedTables.value.map(t => t.name).join(', ')}`,
+      filter_condition: filterCondition.value || null,
+      mapping_config: mappingConfig ? JSON.stringify(mappingConfig) : null
     }
+    
+    const createResult = await createMigrationTask(taskData)
+    
+    if (!createResult) {
+      throw new Error('创建任务失败')
+    }
+    
+    currentTaskId.value = createResult.id
+    
+    await startMigrationTask(currentTaskId.value)
+    
+    migrationLogs.value = ['迁移任务已启动，正在处理...']
+    
+    if (progressInterval) {
+      clearInterval(progressInterval)
+    }
+    
+    progressInterval = setInterval(pollProgress, 2000)
+    pollProgress()
+    
   } catch (error) {
+    console.error('启动迁移失败:', error)
     migrationStatus.value = 'error'
-    migrationLogs.value = ['迁移过程中发生错误']
-    ElMessage.error('迁移任务执行失败')
-  } finally {
+    migrationLogs.value = ['迁移过程中发生错误: ' + error.message]
+    ElMessage.error('迁移任务执行失败: ' + error.message)
     isMigrating.value = false
+    
+    if (progressInterval) {
+      clearInterval(progressInterval)
+      progressInterval = null
+    }
   }
 }
 
-// 初始化加载数据源
 onMounted(() => {
-  // 如果store中没有数据源，可以在这里加载默认数据源
   if (dataSourceStore.dataSources.length === 0) {
-    // 可以在这里调用API加载默认数据源
   }
 })
 </script>
 
 <style scoped>
 .migration-task {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -487,6 +653,101 @@ onMounted(() => {
 .table-actions {
   display: flex;
   gap: 10px;
+}
+
+.filter-section {
+  background: #f5f7fa;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e4e7ed;
+}
+
+.filter-section h3 {
+  margin: 0 0 15px 0;
+  color: #303133;
+}
+
+.filter-description {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.filter-tip {
+  color: #909399;
+  font-size: 14px;
+}
+
+.filter-input {
+  margin-bottom: 20px;
+}
+
+.filter-examples {
+  margin-top: 20px;
+}
+
+.filter-examples h4 {
+  margin: 0 0 10px 0;
+  color: #606266;
+  font-size: 14px;
+}
+
+.example-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.example-tag {
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.example-tag:hover {
+  transform: scale(1.05);
+}
+
+.mapping-section {
+  background: #f5f7fa;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e4e7ed;
+}
+
+.mapping-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.mapping-header h3 {
+  margin: 0;
+  color: #303133;
+}
+
+.no-mapping {
+  padding: 40px;
+}
+
+.mapping-table {
+  margin-bottom: 20px;
+}
+
+.mapping-tips {
+  margin-top: 20px;
+}
+
+.tips-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.tips-list li {
+  margin: 5px 0;
+  color: #606266;
 }
 
 .migration-type {
