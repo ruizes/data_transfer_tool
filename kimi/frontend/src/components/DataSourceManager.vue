@@ -164,8 +164,13 @@ const formRules = {
 const loadDataSources = async () => {
   try {
     const response = await getDataSources()
-    dataSources.value = response.data
+    if (response.success) {
+      dataSources.value = response.data || []
+    } else {
+      ElMessage.error(response.message || '加载数据源列表失败')
+    }
   } catch (error) {
+    console.error('加载数据源列表失败:', error)
     ElMessage.error('加载数据源列表失败')
   }
 }

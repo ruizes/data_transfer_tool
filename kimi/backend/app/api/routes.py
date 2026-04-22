@@ -85,7 +85,7 @@ async def create_datasource(
         return Response(
             success=True,
             message="数据源创建成功",
-            data=DataSourceResponse.from_orm(created_datasource)
+            data=DataSourceResponse.model_validate(created_datasource)
         )
     except Exception as e:
         return Response(
@@ -106,7 +106,7 @@ async def get_datasources(
         return Response(
             success=True,
             message="获取数据源列表成功",
-            data=[DataSourceResponse.from_orm(ds) for ds in datasources]
+            data=[DataSourceResponse.model_validate(ds) for ds in datasources]
         )
     except Exception as e:
         return Response(
@@ -132,7 +132,7 @@ async def get_datasource(
         return Response(
             success=True,
             message="获取数据源成功",
-            data=DataSourceResponse.from_orm(datasource)
+            data=DataSourceResponse.model_validate(datasource)
         )
     except Exception as e:
         return Response(
@@ -159,7 +159,7 @@ async def update_datasource(
         return Response(
             success=True,
             message="数据源更新成功",
-            data=DataSourceResponse.from_orm(updated_datasource)
+            data=DataSourceResponse.model_validate(updated_datasource)
         )
     except Exception as e:
         return Response(
@@ -287,7 +287,7 @@ async def create_migration_task(
         return Response(
             success=True,
             message="迁移任务创建成功",
-            data=MigrationTaskResponse.from_orm(created_task)
+            data=MigrationTaskResponse.model_validate(created_task)
         )
     except Exception as e:
         return Response(
@@ -308,7 +308,7 @@ async def get_migration_tasks(
         return Response(
             success=True,
             message="获取迁移任务列表成功",
-            data=[MigrationTaskResponse.from_orm(task) for task in tasks]
+            data=[MigrationTaskResponse.model_validate(task) for task in tasks]
         )
     except Exception as e:
         return Response(
@@ -334,7 +334,7 @@ async def get_migration_task(
         return Response(
             success=True,
             message="获取迁移任务成功",
-            data=MigrationTaskResponse.from_orm(task)
+            data=MigrationTaskResponse.model_validate(task)
         )
     except Exception as e:
         return Response(
@@ -361,7 +361,7 @@ async def update_migration_task(
         return Response(
             success=True,
             message="迁移任务更新成功",
-            data=MigrationTaskResponse.from_orm(updated_task)
+            data=MigrationTaskResponse.model_validate(updated_task)
         )
     except Exception as e:
         return Response(

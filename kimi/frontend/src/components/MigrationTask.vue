@@ -583,7 +583,15 @@ const handleTargetSave = async (config) => {
 
 const handleTestConnection = async (config) => {
   try {
-    const response = await testConnectionApi(config.config)
+    const testConfig = {
+      db_type: config.config.dbType,
+      host: config.config.host,
+      port: config.config.port,
+      database: config.config.database,
+      username: config.config.username,
+      password: config.config.password
+    }
+    const response = await testConnectionApi(testConfig)
     if (response.success) {
       ElMessage.success('连接测试成功')
     } else {
